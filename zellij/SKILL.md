@@ -6,7 +6,7 @@ tags: [zellij, terminal, agents]
 
 # Driving zellij from the shell
 
-You are outside zellij (`$ZELLIJ` is empty), so every `zellij action` / `zellij run` needs `-s <session>`. Without it you get "Please specify the session name" and nothing happens.
+Check `$ZELLIJ` first. If it's non-empty (inside zellij it's usually `0`), you're inside session `$ZELLIJ_SESSION_NAME`, in pane `terminal_$ZELLIJ_PANE_ID`; never type into that pane. If it's empty, you're outside, and commands without `-s` fail with "Please specify the session name". Either way, always pass `-s <session>` to `zellij action` / `zellij run` so the target is explicit.
 
 ## Sessions
 
