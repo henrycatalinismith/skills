@@ -1,6 +1,7 @@
 ---
 name: skill-tdd
 description: ALWAYS load before creating, editing or testing any skill. Contains the required test procedure.
+tags: [skills, testing, tdd, agents]
 ---
 
 1. Write a short, neutral task prompt that triggers the problem. Don't hint at the fix.
