@@ -36,7 +36,8 @@ Never type into "whatever is focused". Background sessions often open a floating
 - Type into a specific pane: `write-chars -p terminal_N 'cmd'` then `send-keys -p terminal_N Enter`.
 - Multi-line input (code into a REPL, long prompts into an agent TUI): `paste -p terminal_N "$TEXT"` then `send-keys -p terminal_N Enter`. Bracketed paste keeps the text exact; typing it line by line gets mangled by auto-indent and early submits. For a Python REPL, end the pasted block with a blank line.
 - Run a command in a new pane of a given tab: `zellij -s NAME run --tab-id ID -n LABEL --cwd DIR -- cmd args`. Prints the new pane ID. Works without an attached client. Always pass `--cwd`; otherwise the pane starts in the session's original directory, not yours.
-- Check whether a `run` command has finished: `run` prints `terminal_N`; in `list-panes -a -j` find the entry with `.id == N` (a number) and `.is_plugin == false`, since plugin IDs can collide. It has `"exited": true` and `"exit_status": N` once done (the pane stays open). Poll that rather than scraping the screen.
+- Wait for a command without polling: run it with `zellij -s NAME run --block-until-exit ...` as a **background** shell command, so you wake once, when it exits. It exits with the command's exit code (`--block-until-exit-success` / `-failure` wait for one outcome only). It doesn't print the pane ID, so give it a unique `-n LABEL` and find the pane afterwards by `.title == "LABEL"` in `list-panes -a -j`.
+- Check a finished pane after the fact: in `list-panes -a -j`, the entry with `.id == N` (a number; `run` IDs are `terminal_N`) and `.is_plugin == false` has `"exited": true` and `"exit_status": N`. Plugin IDs can collide, hence the `is_plugin` filter.
 
 ## Creating tabs
 
