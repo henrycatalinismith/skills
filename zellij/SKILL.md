@@ -6,12 +6,12 @@ tags: [zellij, terminal, agents]
 
 # Driving zellij from the shell
 
-Check `$ZELLIJ` first. If it's non-empty (inside zellij it's usually `0`), you're inside session `$ZELLIJ_SESSION_NAME`, in pane `terminal_$ZELLIJ_PANE_ID`; never type into that pane. If it's empty, you're outside, and commands without `-s` fail with "Please specify the session name". Either way, always pass `-s <session>` to `zellij action` / `zellij run` so the target is explicit.
+Check `$ZELLIJ` first. If it's non-empty (inside zellij it's usually `0`), you're inside session `$ZELLIJ_SESSION_NAME`, in pane `terminal_$ZELLIJ_PANE_ID`; never type into that pane. If it's empty, you're outside, and commands without `-s` fail with "Please specify the session name". Either way, always pass `-s <session>` as a top-level flag (`zellij -s NAME action ...`, `zellij -s NAME run ...`) so the target is explicit.
 
 ## Sessions
 
 - List live sessions: `zellij ls -n | grep -v EXITED | awk '{print $1}'`.
-  - `zellij ls` without `-n` contains colour codes. `-s` still includes dead sessions.
+  - `zellij ls` without `-n` contains colour codes. `zellij ls -s` (short output, unrelated to the `-s <session>` flag) still includes dead sessions.
   - `EXITED` sessions are not running. Actions against them fail with "Session not found".
 - Create a detached session: `zellij attach -b NAME`. Use a name not already in `zellij ls -n` (an `EXITED` name would be resurrected instead).
 - Remove a session you created: `zellij kill-session NAME; zellij delete-session NAME 2>/dev/null` (kill alone sometimes leaves it resurrectable). Never kill sessions you didn't create.
@@ -22,6 +22,7 @@ Check `$ZELLIJ` first. If it's non-empty (inside zellij it's usually `0`), you'r
 - Always use `zellij -s NAME action list-panes -a` (or `-a -j` for JSON, where the pane ID is `terminal_<id>` when `is_plugin` is false). It shows tab, pane ID, command, cwd and focus. Plain `list-panes` omits the tab, and titles like "Pane #1" are not unique.
 - Ignore plugin panes (`plugin_*`: tab-bar, status-bar, bars, "About Zellij") unless asked.
 - Terminal pane IDs in a tab: `list-panes -a | awk '$3=="TABNAME" && $4 ~ /^terminal_/ {print $4}'` (columns are whitespace-split, so use `-j` if tab names contain spaces).
+- Your own tab (inside zellij): `list-panes -a -j | jq '.[] | select(.id==(env.ZELLIJ_PANE_ID|tonumber) and (.is_plugin|not)) | .tab_id'`. Every JSON pane entry carries `tab_id` and `tab_name`.
 - Tabs: `list-tabs` gives `TAB_ID` and `POSITION`. Target tabs by `--tab-id`, not by switching to them: `go-to-tab` and `current-tab-info` act on a client's view and do nothing useful when no client is attached.
 
 ## Reading a pane
@@ -34,7 +35,8 @@ Never type into "whatever is focused". Background sessions often open a floating
 
 - Type into a specific pane: `write-chars -p terminal_N 'cmd'` then `send-keys -p terminal_N Enter`.
 - Multi-line input (code into a REPL, long prompts into an agent TUI): `paste -p terminal_N "$TEXT"` then `send-keys -p terminal_N Enter`. Bracketed paste keeps the text exact; typing it line by line gets mangled by auto-indent and early submits. For a Python REPL, end the pasted block with a blank line.
-- Run a command in a new pane of a given tab: `zellij -s NAME run --tab-id ID -n LABEL -- cmd args`. Prints the new pane ID. Works without an attached client.
+- Run a command in a new pane of a given tab: `zellij -s NAME run --tab-id ID -n LABEL --cwd DIR -- cmd args`. Prints the new pane ID. Works without an attached client. Always pass `--cwd`; otherwise the pane starts in the session's original directory, not yours.
+- Check whether a `run` command has finished: `run` prints `terminal_N`; in `list-panes -a -j` find the entry with `.id == N` (a number) and `.is_plugin == false`, since plugin IDs can collide. It has `"exited": true` and `"exit_status": N` once done (the pane stays open). Poll that rather than scraping the screen.
 
 ## Creating tabs
 
