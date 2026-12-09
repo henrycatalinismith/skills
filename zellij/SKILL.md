@@ -1,6 +1,7 @@
 ---
 name: zellij
-description: Use BEFORE running any `zellij` command from the shell: listing or inspecting sessions, tabs and panes, creating sessions or tabs, running commands in a session, typing into a pane, or reading pane output.
+description: "Use BEFORE running any `zellij` command from the shell: listing or inspecting sessions, tabs and panes, creating sessions or tabs, running commands in a session, typing into a pane, or reading pane output."
+tags: [zellij, terminal, agents]
 ---
 
 # Driving zellij from the shell
